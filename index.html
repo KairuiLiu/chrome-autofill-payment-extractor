@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome Autofill Payment Extractor - View Saved Credit Card Info</title>
+    <meta name="description" content="Extract and view your saved credit card information from Chrome autofill. Simple tool to access payment info Chrome won't let you view directly.">
+    <meta name="keywords" content="chrome autofill, credit card extractor, payment info viewer, saved card details, chrome payment data">
+    <meta name="author" content="Chrome Autofill Payment Extractor">
+    <meta name="robots" content="index, follow">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Chrome Autofill Payment Extractor">
+    <meta property="og:description" content="View your saved credit card info from Chrome autofill. Extract payment details Chrome won't let you access directly.">
+    <meta property="og:url" content="">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:title" content="Chrome Autofill Payment Extractor">
+    <meta property="twitter:description" content="View your saved credit card info from Chrome autofill. Extract payment details Chrome won't let you access directly.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 32px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #333;
+            font-size: 13px;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #007acc;
+        }
+
+        .form-group select {
+            padding: 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23666' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 12px;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #007acc;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .card-number {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .info-box {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        .info-box h3 {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .copy-btn {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .copy-btn:hover {
+            background: #005a99;
+        }
+
+        .field-with-copy {
+            position: relative;
+        }
+
+        .field-with-copy input,
+        .field-with-copy select {
+            padding-right: 60px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .field-with-copy .copy-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0;
+            padding: 4px 8px;
+            font-size: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Credit Card Information Viewer</h1>
+            <p>Chrome will automatically fill in your saved credit card information</p>
+        </div>
+
+        <form class="card-form" autocomplete="on" action="#" method="post">
+            <!-- Add hidden common fields to help Chrome recognize this as a payment form -->
+            <input type="hidden" name="payment-method" value="card">
+
+            <div class="form-group">
+                <label for="cardNumber">Card Number</label>
+                <div class="field-with-copy">
+                    <input
+                        type="tel"
+                        id="cardNumber"
+                        name="cc-number"
+                        class="card-number"
+                        autocomplete="cc-number"
+                        placeholder="Enter card number or let Chrome autofill"
+                        maxlength="19"
+                    >
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('cardNumber')">Copy</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cardName">Cardholder Name</label>
+                <div class="field-with-copy">
+                    <input
+                        type="text"
+                        id="cardName"
+                        name="cc-name"
+                        autocomplete="cc-name"
+                        placeholder="Cardholder name"
+                    >
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('cardName')">Copy</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="expiry">Expiration Date (MM/YY)</label>
+                <div class="field-with-copy">
+                    <input
+                        type="tel"
+                        id="expiry"
+                        name="cc-exp"
+                        autocomplete="cc-exp"
+                        placeholder="MM/YY"
+                        maxlength="5"
+                    >
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('expiry')">Copy</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cvc">CVC/CVV Security Code</label>
+                <div class="field-with-copy">
+                    <input
+                        type="tel"
+                        id="cvc"
+                        name="cc-csc"
+                        autocomplete="cc-csc"
+                        placeholder="CVC"
+                        maxlength="4"
+                    >
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('cvc')">Copy</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <div class="field-with-copy">
+                    <input
+                        type="text"
+                        id="address"
+                        name="street-address"
+                        autocomplete="billing street-address"
+                        placeholder="Street address"
+                    >
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('address')">Copy</button>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <div class="field-with-copy">
+                        <input
+                            type="text"
+                            id="city"
+                            name="address-level2"
+                            autocomplete="billing address-level2"
+                            placeholder="City"
+                        >
+                        <button type="button" class="copy-btn" onclick="copyToClipboard('city')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <div class="field-with-copy">
+                        <input
+                            type="text"
+                            id="state"
+                            name="address-level1"
+                            autocomplete="billing address-level1"
+                            placeholder="State"
+                        >
+                        <button type="button" class="copy-btn" onclick="copyToClipboard('state')">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="zip">ZIP Code</label>
+                    <div class="field-with-copy">
+                        <input
+                            type="tel"
+                            id="zip"
+                            name="postal-code"
+                            autocomplete="billing postal-code"
+                            placeholder="ZIP Code"
+                        >
+                        <button type="button" class="copy-btn" onclick="copyToClipboard('zip')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <div class="field-with-copy">
+                        <input
+                            type="text"
+                            id="country"
+                            name="country"
+                            autocomplete="billing country"
+                            placeholder="Country"
+                        >
+                        <button type="button" class="copy-btn" onclick="copyToClipboard('country')">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add a hidden submit button to help Chrome recognize this as a real form -->
+            <input type="submit" style="opacity: 0; position: absolute; left: -9999px;" tabindex="-1">
+        </form>
+
+        <div class="info-box">
+            <h3>Usage Instructions</h3>
+            <p>
+                Click any field. If Chrome has your credit card information saved, it will automatically fill in the details. Then you can copy the information as needed.<br><br>
+                <strong>Privacy Note:</strong> This website does not collect your credit card information. All data is processed locally in your browser.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Copy to clipboard functionality
+        async function copyToClipboard(inputId) {
+            const input = document.getElementById(inputId);
+            const text = input.value;
+
+            if (!text) {
+                alert('This field is empty, cannot copy');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+
+                // Temporarily change button text to show copy success
+                const btn = input.nextElementSibling;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#10b981';
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#007acc';
+                }, 1500);
+
+            } catch (err) {
+                // If the new API is not supported, use the old method
+                input.select();
+                document.execCommand('copy');
+                alert('Copied to clipboard');
+            }
+        }
+
+
+        // Format card number display (add spaces)
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/\D/g, '');
+            let formattedValue = value.replace(/(.{4})/g, '$1 ').trim();
+            if (formattedValue !== e.target.value) {
+                e.target.value = formattedValue;
+            }
+        });
+
+        // Format expiry date (MM/YY)
+        document.getElementById('expiry').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        // CVC only allows numbers
+        document.getElementById('cvc').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+
+        // Prevent form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // Prompt user on how to use after page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                console.log('Tip: Enter a few digits in the card number field, Chrome should show autofill options');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
